@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fisiología Renal Interactiva</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .module {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: slideUp 0.6s ease;
+        }
+
+        .module:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .module:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        .module-title {
+            font-size: 1.5em;
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .module-icon {
+            font-size: 1.8em;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .unit {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(102, 126, 234, 0.4);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 5px rgba(102, 126, 234, 0.4);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: #666;
+        }
+
+        .toggle-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .results-box {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 0.95em;
+            color: #333;
+        }
+
+        .result-label {
+            font-weight: 600;
+        }
+
+        .result-value {
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 200px;
+            margin-top: 20px;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #856404;
+        }
+
+        .danger {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #721c24;
+        }
+
+        .success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #155724;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #004085;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .module {
+                padding: 20px;
+            }
+        }
+
+        .info-icon {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 20px;
+            font-size: 0.8em;
+            margin-left: 5px;
+            cursor: help;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🫘 Fisiología Renal Interactiva</h1>
+            <p>Aprende cómo funcionan los riñones con simulaciones en tiempo real</p>
+        </header>
+
+        <div class="modules-grid">
+            <!-- MÓDULO 1: FILTRACIÓN GLOMERULAR -->
+            <div class="module">
+                <div class="module-title">
+                    <span class="module-icon">🔍</span>
+                    Filtración Glomerular
+                </div>
+
+                <div class="control-group">
+                    <label class="label">
+                        Presión Hidrostática Glomerular
+                        <span class="unit" id="phg-value">60 mmHg</span>
+                    </label>
+                    <input type="range" id="phg" min="40" max="80" value="60" step="1">
+                </div>
+
+                <div class="control-group">
+                    <label class="label">
+                        Presión Oncótica Glomerular
+                        <span class="unit" id="poc-value">25 mmHg</span>
+                    </label>
+                    <input type="range" id="poc" min="15" max="35" value="25" step="1">
+                </div>
+
+                <div class="control-group">
+                    <label class="label">
+                        Presión de Cápsula de Bowman
+                        <span class="unit" id="pcb-value">15 mmHg</span>
+                    </label>
+                    <input type="range" id="pcb" min="5" max="25" value="15" step="1">
+                </div>
+
+                <div class="results-box">
+                    <div class="result-item">
+                        <span class="result-label">Presión de Filtración Neta:</span>
+                        <span class="result-value" id="pfn-result">20 mmHg</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">TFG Calculada:</span>
+                        <span class="result-value" id="tfg-result">120 mL/min</span>
+                    </div>
+                </div>
+
+                <div id="tfg-status" class="info-box"></div>
+
+                <div class="chart-container">
+                    <canvas id="chart-tfg"></canvas>
+                </div>
+            </div>
+
+            <!-- MÓDULO 2: REABSORCIÓN TUBULAR -->
+            <div class="module">
+                <div class="module-title">
+                    <span class="module-icon">💧</span>
+                    Reabsorción Tubular
+                </div>
+
+                <div class="button-group">
+                    <button class="toggle-btn" id="adh-btn" data-toggle="adh">ADH OFF</button>
+                    <button class="toggle-btn" id="ald-btn" data-toggle="ald">Aldosterona OFF</button>
+                </div>
+
+                <div class="control-group">
+                    <label class="label">
+                        Glucosa Filtrada
+                        <span class="unit" id="gluc-value">100 mg/dL</span>
+                    </label>
+                    <input type="range" id="gluc" min="0" max="300" value="100" step="10">
+                </div>
+
+                <div class="results-box">
+                    <div class="result-item">
+                        <span class="result-label">Reabsorción de Agua:</span>
+                        <span class="result-value" id="reab-agua">75%</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Reabsorción de Na+:</span>
+                        <span class="result-value" id="reab-na">99%</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Glucosuria:</span>
+                        <span class="result-value" id="glucosuria">0 mg/dL</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Osmolaridad Urinaria:</span>
+                        <span class="result-value" id="osmolaridad">300 mOsm/kg</span>
+                    </div>
+                </div>
+
+                <div id="reab-status" class="info-box"></div>
+
+                <div class="chart-container">
+                    <canvas id="chart-reab"></canvas>
+                </div>
+            </div>
+
+            <!-- MÓDULO 3: SECRECIÓN TUBULAR -->
+            <div class="module">
+                <div class="module-title">
+                    <span class="module-icon">🧪</span>
+                    Secreción Tubular
+                </div>
+
+                <div class="control-group">
+                    <label class="label">
+                        pH Urinario
+                        <span class="unit" id="ph-value">6.5</span>
+                    </label>
+                    <input type="range" id="ph" min="4.5" max="8.5" value="6.5" step="0.5">
+                </div>
+
+                <div class="control-group">
+                    <label class="label">
+                        Concentración de Fármaco (simulado)
+                        <span class="unit" id="drug-value">50 ng/mL</span>
+                    </label>
+                    <input type="range" id="drug" min="0" max="200" value="50" step="10">
+                </div>
+
+                <div class="button-group">
+                    <button class="toggle-btn" id="acidosis-btn" data-toggle="acidosis">Acidosis OFF</button>
+                    <button class="toggle-btn" id="alcalosis-btn" data-toggle="alcalosis">Alcalosis OFF</button>
+                </div>
+
+                <div class="results-box">
+                    <div class="result-item">
+                        <span class="result-label">Tasa de Secreción:</span>
+                        <span class="result-value" id="secrecion-rate">25 ng/min</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Tasa de Excreción:</span>
+                        <span class="result-value" id="excrecion-rate">45 ng/min</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Clearance de Fármaco:</span>
+                        <span class="result-value" id="clearance">75 mL/min</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Estado Ácido-Base:</span>
+                        <span class="result-value" id="acid-state">Normal</span>
+                    </div>
+                </div>
+
+                <div id="sec-status" class="info-box"></div>
+
+                <div class="chart-container">
+                    <canvas id="chart-sec"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== ESTADO GLOBAL ==========
+        const state = {
+            adh: false,
+            aldosterone: false,
+            acidosis: false,
+            alcalosis: false,
+            tfgHistory: [],
+            reabHistory: [],
+            secHistory: []
+        };
+
+        // ========== UTILIDADES ==========
+        function formatNumber(num, decimals = 1) {
+            return parseFloat(num.toFixed(decimals));
+        }
+
+        // ========== MÓDULO 1: FILTRACIÓN GLOMERULAR ==========
+        const tfgModule = {
+            init() {
+                document.getElementById('phg').addEventListener('input', () => this.calculate());
+                document.getElementById('poc').addEventListener('input', () => this.calculate());
+                document.getElementById('pcb').addEventListener('input', () => this.calculate());
+                this.chart = null;
+                this.calculate();
+            },
+
+            calculate() {
+                const phg = parseFloat(document.getElementById('phg').value);
+                const poc = parseFloat(document.getElementById('poc').value);
+                const pcb = parseFloat(document.getElementById('pcb').value);
+
+                document.getElementById('phg-value').textContent = phg + ' mmHg';
+                document.getElementById('poc-value').textContent = poc + ' mmHg';
+                document.getElementById('pcb-value').textContent = pcb + ' mmHg';
+
+                // Fórmula: PFN = PHG - POC - PCB
+                const pfn = phg - poc - pcb;
+                const tfg = pfn * 12.5; // Factor de proporcionalidad (~125 mL/min con PFN normal de 10)
+
+                document.getElementById('pfn-result').textContent = formatNumber(pfn) + ' mmHg';
+                document.getElementById('tfg-result').textContent = formatNumber(tfg) + ' mL/min';
+
+                // Estado
+                let statusHtml = '';
+                if (tfg < 60) {
+                    statusHtml = '<strong>⚠️ TFG baja</strong> - Insuficiencia renal';
+                } else if (tfg > 150) {
+                    statusHtml = '<strong>⚠️ TFG elevada</strong> - Hiperfiltración';
+                } else if (tfg >= 90 && tfg <= 120) {
+                    statusHtml = '<strong>✅ TFG normal</strong> - Función renal óptima';
+                } else {
+                    statusHtml = '<strong>✓ TFG dentro del rango</strong> - ' + formatNumber(tfg) + ' mL/min';
+                }
+                document.getElementById('tfg-status').innerHTML = statusHtml;
+
+                // Gráfica
+                this.updateChart(phg, poc, pcb, pfn, tfg);
+            },
+
+            updateChart(phg, poc, pcb, pfn, tfg) {
+                const ctx = document.getElementById('chart-tfg').getContext('2d');
+
+                if (this.chart) {
+                    this.chart.destroy();
+                }
+
+                this.chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['PHG', 'POC', 'PCB', 'PFN'],
+                        datasets: [{
+                            label: 'Presiones (mmHg)',
+                            data: [phg, -poc, -pcb, pfn],
+                            backgroundColor: ['#667eea', '#dc3545', '#ffc107', '#28a745'],
+                            borderRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                stacked: false
+                            }
+                        }
+                    }
+                });
+            }
+        };
+
+        // ========== MÓDULO 2: REABSORCIÓN TUBULAR ==========
+        const reabModule = {
+            init() {
+                document.getElementById('adh-btn').addEventListener('click', (e) => this.toggleADH(e));
+                document.getElementById('ald-btn').addEventListener('click', (e) => this.toggleAldosterone(e));
+                document.getElementById('gluc').addEventListener('input', () => this.calculate());
+                this.chart = null;
+                this.calculate();
+            },
+
+            toggleADH(e) {
+                state.adh = !state.adh;
+                e.target.classList.toggle('active');
+                e.target.textContent = state.adh ? 'ADH ON' : 'ADH OFF';
+                this.calculate();
+            },
+
+            toggleAldosterone(e) {
+                state.aldosterone = !state.aldosterone;
+                e.target.classList.toggle('active');
+                e.target.textContent = state.aldosterone ? 'Aldosterona ON' : 'Aldosterona OFF';
+                this.calculate();
+            },
+
+            calculate() {
+                const gluc = parseFloat(document.getElementById('gluc').value);
+                document.getElementById('gluc-value').textContent = gluc + ' mg/dL';
+
+                // Reabsorción de agua (aumenta con ADH)
+                let reabAgua = state.adh ? 85 : 75;
+
+                // Reabsorción de Na+ (aumenta con aldosterona)
+                let reabNa = state.aldosterone ? 99.5 : 99;
+
+                // Glucosuria (depende del umbral de reabsorción ~180 mg/dL)
+                const umbralGlucosa = 180;
+                const glucosuria = gluc > umbralGlucosa ? (gluc - umbralGlucosa) * 0.8 : 0;
+
+                // Osmolaridad (depende de reabsorción de agua y ADH)
+                let osmolaridad = state.adh ? 800 : 300;
+                osmolaridad = osmolaridad * (100 - reabAgua) / 25; // Ajuste dinámico
+
+                document.getElementById('reab-agua').textContent = reabAgua + '%';
+                document.getElementById('reab-na').textContent = formatNumber(reabNa) + '%';
+                document.getElementById('glucosuria').textContent = formatNumber(glucosuria) + ' mg/dL';
+                document.getElementById('osmolaridad').textContent = formatNumber(osmolaridad) + ' mOsm/kg';
+
+                // Estado
+                let statusHtml = '';
+                if (glucosuria > 0) {
+                    statusHtml += '<strong>⚠️ Glucosuria detectada</strong> - Excreción de glucosa en orina<br>';
+                }
+                if (state.adh) {
+                    statusHtml += '<strong>💧 ADH activa</strong> - Mayor reabsorción de agua, orina concentrada<br>';
+                }
+                if (state.aldosterone) {
+                    statusHtml += '<strong>🧂 Aldosterona activa</strong> - Mayor reabsorción de Na+ y agua<br>';
+                }
+                if (!statusHtml) {
+                    statusHtml = '<strong>✅ Función normal</strong> - Parámetros dentro del rango fisiológico';
+                }
+                document.getElementById('reab-status').innerHTML = statusHtml;
+
+                // Gráfica
+                this.updateChart(reabAgua, reabNa, glucosuria, osmolaridad);
+            },
+
+            updateChart(agua, na, gluc, osm) {
+                const ctx = document.getElementById('chart-reab').getContext('2d');
+
+                if (this.chart) {
+                    this.chart.destroy();
+                }
+
+                this.chart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Reab. Agua', 'Reab. Na+', 'Glucosuria'],
+                        datasets: [{
+                            data: [agua, na / 100 * 50, gluc / 10],
+                            backgroundColor: ['#667eea', '#28a745', '#dc3545'],
+                            borderColor: 'white',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+        };
+
+        // ========== MÓDULO 3: SECRECIÓN TUBULAR ==========
+        const secModule = {
+            init() {
+                document.getElementById('ph').addEventListener('input', () => this.calculate());
+                document.getElementById('drug').addEventListener('input', () => this.calculate());
+                document.getElementById('acidosis-btn').addEventListener('click', (e) => this.toggleAcidosis(e));
+                document.getElementById('alcalosis-btn').addEventListener('click', (e) => this.toggleAlcalosis(e));
+                this.chart = null;
+                this.calculate();
+            },
+
+            toggleAcidosis(e) {
+                state.acidosis = !state.acidosis;
+                state.alcalosis = false;
+                document.getElementById('alcalosis-btn').classList.remove('active');
+                document.getElementById('alcalosis-btn').textContent = 'Alcalosis OFF';
+                e.target.classList.toggle('active');
+                e.target.textContent = state.acidosis ? 'Acidosis ON' : 'Acidosis OFF';
+                this.calculate();
+            },
+
+            toggleAlcalosis(e) {
+                state.alcalosis = !state.alcalosis;
+                state.acidosis = false;
+                document.getElementById('acidosis-btn').classList.remove('active');
+                document.getElementById('acidosis-btn').textContent = 'Acidosis OFF';
+                e.target.classList.toggle('active');
+                e.target.textContent = state.alcalosis ? 'Alcalosis ON' : 'Alcalosis OFF';
+                this.calculate();
+            },
+
+            calculate() {
+                const ph = parseFloat(document.getElementById('ph').value);
+                const drug = parseFloat(document.getElementById('drug').value);
+
+                document.getElementById('ph-value').textContent = ph;
+                document.getElementById('drug-value').textContent = drug + ' ng/mL';
+
+                // Tasa de secreción (depende del pH)
+                let secrecionRate = drug * 0.5; // Base
+                if (state.acidosis) {
+                    secrecionRate *= 0.5; // Acidosis reduce secreción de aniones
+                } else if (state.alcalosis) {
+                    secrecionRate *= 1.5; // Alcalosis aumenta secreción de aniones
+                } else {
+                    // Ajuste por pH (ácido favorece secreción de bases)
+                    secrecionRate = drug * (8 - ph) * 0.4;
+                }
+
+                // Tasa de excreción (filtración + secreción)
+                const excrecionRate = (drug * 0.3) + secrecionRate;
+
+                // Clearance renal de fármaco
+                const clearance = (excrecionRate / drug) * 150; // TFG aproximada 150
+
+                // Estado ácido-base
+                let acidState = 'Normal';
+                let stateClass = 'success';
+                if (state.acidosis) {
+                    acidState = 'Acidosis (pH < 7.35)';
+                    stateClass = 'danger';
+                } else if (state.alcalosis) {
+                    acidState = 'Alcalosis (pH > 7.45)';
+                    stateClass = 'warning';
+                }
+
+                document.getElementById('secrecion-rate').textContent = formatNumber(secrecionRate) + ' ng/min';
+                document.getElementById('excrecion-rate').textContent = formatNumber(excrecionRate) + ' ng/min';
+                document.getElementById('clearance').textContent = formatNumber(clearance) + ' mL/min';
+                document.getElementById('acid-state').textContent = acidState;
+
+                // Estado
+                let statusHtml = '';
+                if (state.acidosis) {
+                    statusHtml = '<strong>⚠️ Acidosis</strong> - Reducción de secreción de aniones organicos<br>pH bajo favorece retención de ácidos';
+                } else if (state.alcalosis) {
+                    statusHtml = '<strong>⚠️ Alcalosis</strong> - Aumento de secreción de aniones<br>pH alto favorece eliminación de ácidos';
+                } else {
+                    statusHtml = '<strong>✅ Estado ácido-base normal</strong> - Secreción tubular en función del pH urinario';
+                }
+                document.getElementById('sec-status').innerHTML = statusHtml;
+
+                // Gráfica
+                this.updateChart(secrecionRate, excrecionRate, clearance, acidState);
+            },
+
+            updateChart(secrecion, excrecion, clearance, state) {
+                const ctx = document.getElementById('chart-sec').getContext('2d');
+
+                if (this.chart) {
+                    this.chart.destroy();
+                }
+
+                this.chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Secreción', 'Excreción', 'Clearance'],
+                        datasets: [{
+                            label: 'Tasas (ng/min o mL/min)',
+                            data: [secrecion, excrecion, clearance],
+                            backgroundColor: ['#667eea', '#764ba2', '#ffc107'],
+                            borderRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        };
+
+        // ========== INICIALIZACIÓN ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            tfgModule.init();
+            reabModule.init();
+            secModule.init();
+        });
+    </script>
+</body>
+</html>
